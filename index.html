@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyBuddy: your study plan, ranked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14183a;
+    --paper: #f6f7fb;
+    --white: #ffffff;
+    --highlight: #ffd23f;
+    --muted: #565c7d;
+    --line: #d9dcea;
+    --urgent: #e5484d;
+    --important: #e89a12;
+    --later: #2a9d68;
+    --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header { padding: 22px 0; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; text-decoration: none; }
+  .brand span { background: var(--highlight); padding: 0 6px; border-radius: 4px; }
+  .head-nav { display: flex; gap: 22px; flex-wrap: wrap; justify-content: flex-end; }
+  .head-link { font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--highlight); }
+
+  /* hero */
+  .hero { padding: 40px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(36px, 5.4vw, 62px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin: 0 0 20px;
+  }
+  .lede { color: var(--muted); font-size: 19px; max-width: 34em; margin: 0 0 28px; }
+
+  .ask {
+    display: flex;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .ask input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    padding: 12px 14px;
+    color: var(--ink);
+  }
+  .ask input:focus-visible { outline: none; }
+  .ask:focus-within { box-shadow: 6px 6px 0 var(--highlight), 0 0 0 3px var(--ink); }
+  .ask button {
+    border: 0;
+    background: var(--highlight);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    padding: 0 22px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .ask button:hover { background: #ffc800; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .chips button {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .chips button:hover { background: var(--ink); color: var(--white); }
+
+  /* sample list: the rules made visible */
+  .sample {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 18px;
+    padding: 26px;
+  }
+  .sample h2 { font-family: var(--display); font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+  .sample p.note { margin: 0 0 18px; font-size: 14px; color: #b9bee0; }
+  .task { display: grid; grid-template-columns: 12px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.16); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 7px; }
+  .task strong { display: block; font-weight: 600; }
+  .task small { color: #b9bee0; font-size: 14px; }
+  .task .rank { font-weight: 600; font-size: 14px; }
+  .urgent .dot { background: var(--urgent); }
+  .important .dot { background: var(--important); }
+  .later .dot { background: var(--later); }
+  .urgent .rank { color: #ff8a8e; }
+  .important .rank { color: #ffc65c; }
+  .later .rank { color: #6fd6a4; }
+
+  /* features */
+  section.block { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2.title { font-family: var(--display); font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 12px; }
+  .sub { color: var(--muted); max-width: 36em; margin: 0 0 36px; }
+  .feature { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .feature:last-child { border-bottom: 1px solid var(--line); }
+  .feature h3 { font-family: var(--display); font-size: 20px; margin: 0; }
+  .feature p { margin: 0; color: var(--muted); max-width: 40em; }
+  .feature b { color: var(--ink); font-weight: 600; }
+
+  /* how it works: a real sequence */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
+  .steps li { counter-increment: step; }
+  .steps li::before {
+    content: counter(step);
+    display: grid; place-items: center;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--highlight); font-family: var(--display); font-weight: 800; margin-bottom: 14px;
+  }
+  .steps h3 { font-family: var(--display); font-size: 20px; margin: 0 0 6px; }
+  .steps p { margin: 0; color: var(--muted); }
+
+  footer { padding: 36px 0 120px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  /* floating ask bar (appears after the hero bar scrolls away) */
+  .dock {
+    position: fixed;
+    left: 24px; right: 110px; bottom: 24px;
+    max-width: 560px;
+    z-index: 50;
+    transform: translateY(160%);
+    transition: transform 0.25s ease;
+  }
+  .dock.show { transform: translateY(0); }
+  .dock .ask { box-shadow: 4px 4px 0 var(--ink); }
+
+  .status {
+    position: fixed; left: 50%; top: 18px; transform: translateX(-50%);
+    background: var(--ink); color: var(--white);
+    padding: 10px 18px; border-radius: 10px; font-size: 15px;
+    z-index: 60; display: none;
+  }
+  .status.show { display: block; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .feature { grid-template-columns: 1fr; gap: 6px; }
+    .steps { grid-template-columns: 1fr; }
+    .dock { left: 12px; right: 84px; bottom: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .dock { transition: none; }
+  }
+
+  /* action panel */
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .act {
+    text-align: left;
+    font: inherit;
+    background: var(--white);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    display: grid;
+    gap: 2px;
+  }
+  .act:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--highlight), 0 0 0 2.5px var(--ink); }
+  .act:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .act .ico { font-size: 26px; line-height: 1.2; }
+  .act strong { font-family: var(--display); font-size: 19px; letter-spacing: -0.01em; }
+  .act small { color: var(--muted); font-size: 14px; }
+
+  /* focus timer */
+  .timer-box { background: var(--ink); color: var(--white); border-radius: 20px; padding: 36px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+  .timer-box h2 { font-family: var(--display); font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; margin: 0 0 8px; }
+  .timer-box p.lead { margin: 0 0 22px; color: #b9bee0; max-width: 30em; }
+  .plans { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+  .plans button {
+    font: inherit; font-weight: 600; font-size: 15px;
+    background: transparent; color: var(--white);
+    border: 1.5px solid #8a90bd; border-radius: 999px;
+    padding: 7px 16px; cursor: pointer;
+  }
+  .plans button:hover { border-color: var(--white); }
+  .plans button[aria-pressed="true"] { background: var(--highlight); color: var(--ink); border-color: var(--highlight); }
+  .custom { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #b9bee0; font-size: 14px; }
+  .custom input { width: 64px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #8a90bd; background: transparent; color: var(--white); }
+  .custom button { font: inherit; font-weight: 600; font-size: 14px; background: transparent; color: var(--white); border: 1.5px solid #8a90bd; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .clock { text-align: center; }
+  .phase { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; color: var(--highlight); margin: 0 0 6px; }
+  .time { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 10vw, 104px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ctrl { display: flex; justify-content: center; gap: 12px; margin: 22px 0 14px; }
+  .ctrl button { font: inherit; font-weight: 700; border-radius: 10px; padding: 11px 24px; cursor: pointer; border: 2px solid var(--white); background: transparent; color: var(--white); }
+  .ctrl button.go { background: var(--highlight); color: var(--ink); border-color: var(--highlight); }
+  .tmsg { min-height: 1.6em; color: #b9bee0; font-size: 15px; margin: 0; }
+  .rounds { margin: 6px 0 0; font-size: 14px; color: #b9bee0; }
+
+  @media (max-width: 860px) {
+    .actions { grid-template-columns: repeat(2, 1fr); }
+    .timer-box { grid-template-columns: 1fr; padding: 26px; gap: 28px; }
+  }
+  @media (max-width: 520px) {
+    .actions { grid-template-columns: 1fr; }
+  }
+
+  /* exam countdown */
+  .exam-form { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 28px; }
+  .exam-form input { font: inherit; font-size: 16px; padding: 12px 14px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); min-width: 0; }
+  .exam-form input[type="text"] { flex: 1 1 220px; }
+  .exam-form button { font: inherit; font-weight: 700; padding: 12px 22px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--highlight); color: var(--ink); cursor: pointer; }
+  .exam-form button:hover { background: #ffc800; }
+  .exams { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .exam { display: grid; grid-template-columns: 14px 1fr auto; gap: 16px; align-items: center; background: var(--white); border: 2px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .exam .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .exam.urgent .dot { background: var(--urgent); }
+  .exam.important .dot { background: var(--important); }
+  .exam.later .dot { background: var(--later); }
+  .exam strong { font-family: var(--display); font-size: 19px; display: block; }
+  .exam small { color: var(--muted); font-size: 14px; }
+  .exam .left { font-family: var(--display); font-weight: 800; font-size: 28px; text-align: right; line-height: 1; }
+  .exam .left span { display: block; font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .exam-actions { display: flex; gap: 8px; grid-column: 2 / 4; flex-wrap: wrap; }
+  .exam-actions button { font: inherit; font-size: 14px; font-weight: 600; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .exam-actions button:hover { background: var(--ink); color: var(--white); }
+  .empty { color: var(--muted); margin: 0; }
+
+  /* focus sounds */
+  .sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+  .sound { background: var(--white); border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+  .sound .tog {
+    font: inherit; text-align: left; cursor: pointer;
+    background: var(--paper); color: var(--ink);
+    border: 2.5px solid var(--ink); border-radius: 10px; padding: 12px 14px;
+    display: grid; gap: 2px;
+  }
+  .sound .tog .ico { font-size: 24px; line-height: 1.2; }
+  .sound .tog strong { font-family: var(--display); font-size: 17px; }
+  .sound .tog small { color: var(--muted); font-size: 13px; }
+  .sound .tog[aria-pressed="true"] { background: var(--highlight); }
+  .sound .tog[aria-pressed="true"] small { color: var(--ink); }
+  .sound input[type="range"] { width: 100%; accent-color: var(--ink); }
+  .sound label { font-size: 13px; color: var(--muted); }
+  .sounds-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; flex-wrap: wrap; }
+  .sounds-bar button { font: inherit; font-weight: 600; background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+  .sounds-bar button:hover { background: var(--ink); color: var(--white); }
+  .sounds-bar span { color: var(--muted); font-size: 14px; }
+
+  /* progress dashboard */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0 0 22px; }
+  .stat { background: var(--white); border: 2px solid var(--line); border-radius: 14px; padding: 18px; }
+  .stat .n { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em; }
+  .stat .l { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .levelbox { background: var(--white); border: 2px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .levelbox .top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 600; margin: 0 0 10px; }
+  .bar { height: 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--highlight); transition: width 0.4s ease; }
+  .dash-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 14px; }
+  .dash-foot button { font: inherit; font-size: 14px; font-weight: 600; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .dash-foot button:hover { background: var(--ink); color: var(--white); }
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* task board */
+  .board-form { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 28px; }
+  .board-form input, .board-form select { font: inherit; font-size: 16px; padding: 12px 14px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--white); color: var(--ink); min-width: 0; }
+  .board-form input[name="tname"] { flex: 2 1 200px; }
+  .board-form input[name="tsub"] { flex: 1 1 140px; }
+  .board-form input[name="tdays"] { width: 110px; }
+  .board-form button { font: inherit; font-weight: 700; padding: 12px 22px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--highlight); color: var(--ink); cursor: pointer; }
+  .board-form button:hover { background: #ffc800; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  .col { background: var(--white); border: 2px solid var(--line); border-radius: 14px; padding: 14px; min-height: 120px; }
+  .col h3 { font-family: var(--display); font-size: 17px; margin: 0 0 10px; display: flex; justify-content: space-between; }
+  .col.urgent { border-top: 6px solid var(--urgent); }
+  .col.important { border-top: 6px solid var(--important); }
+  .col.later { border-top: 6px solid var(--later); }
+  .tk { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; background: var(--paper); }
+  .tk input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); cursor: pointer; }
+  .tk strong { display: block; line-height: 1.25; }
+  .tk small { color: var(--muted); font-size: 13px; display: block; }
+  .tk.done strong { text-decoration: line-through; color: var(--muted); }
+  .tk .x { font: inherit; background: transparent; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  .tk .x:hover { color: var(--urgent); }
+  .tk .ask-one { grid-column: 2 / 4; justify-self: start; font: inherit; font-size: 13px; font-weight: 600; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+  .tk .ask-one:hover { background: var(--ink); color: var(--white); }
+  .tk .tkbtns { grid-column: 2 / 4; display: flex; gap: 8px; flex-wrap: wrap; }
+  .colempty { color: var(--muted); font-size: 14px; margin: 0; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+
+  /* study file and flashcards */
+  .reader { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .drop { border: 3px dashed var(--ink); border-radius: 16px; padding: 28px; text-align: center; background: var(--white); cursor: pointer; display: block; }
+  .drop.over { background: var(--highlight); }
+  .drop strong { font-family: var(--display); font-size: 20px; display: block; margin-bottom: 4px; }
+  .drop span { color: var(--muted); font-size: 14px; }
+  .drop input { position: absolute; left: -9999px; }
+  .paste { width: 100%; min-height: 120px; margin-top: 14px; font: inherit; font-size: 15px; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); resize: vertical; }
+  .rbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .rbtns button { font: inherit; font-weight: 700; padding: 10px 18px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--highlight); color: var(--ink); cursor: pointer; }
+  .rbtns button.alt { background: transparent; }
+  .rbtns button:hover { background: #ffc800; }
+  .rbtns button.alt:hover { background: var(--ink); color: var(--white); }
+  .rstatus { color: var(--muted); font-size: 14px; margin: 10px 0 0; min-height: 1.4em; }
+  .deck { background: var(--ink); color: var(--white); border-radius: 18px; padding: 26px; min-height: 260px; display: grid; gap: 16px; align-content: start; }
+  .deck .meta { color: #b9bee0; font-size: 14px; display: flex; justify-content: space-between; }
+  .deck .card { font-family: var(--display); font-size: clamp(18px, 2.2vw, 24px); line-height: 1.3; min-height: 96px; }
+  .deck .card.back { color: var(--highlight); }
+  .deck .dbtns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .deck .dbtns button { font: inherit; font-weight: 700; padding: 9px 18px; border-radius: 10px; border: 2px solid var(--white); background: transparent; color: var(--white); cursor: pointer; }
+  .deck .dbtns button.go { background: var(--highlight); color: var(--ink); border-color: var(--highlight); }
+  @media (max-width: 860px) { .reader { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><span>Study</span>Buddy</a>
+    <nav class="head-nav">
+      <a class="head-link" href="#timer">Focus timer</a>
+      <a class="head-link" href="#how">How it works</a>
+      <a class="head-link" href="https://t.me/Studybuddy_APU_Bot" target="_blank" rel="noopener">Open on Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Tell me what’s due. I’ll tell you what to do first.</h1>
+        <p class="lede">StudyBuddy ranks your tasks by deadline and difficulty, picks a focus timer that fits your energy, and keeps you going with coins and levels.</p>
+
+        <form class="ask" id="heroAsk" autocomplete="off">
+          <label for="q" class="sr" style="position:absolute;left:-9999px">Ask StudyBuddy</label>
+          <input id="q" name="q" type="text" placeholder="Try: Math exam, 1 day, high difficulty">
+          <button type="submit">Ask StudyBuddy</button>
+        </form>
+
+        <ul class="chips">
+          <li><button type="button" data-q="Hi, I’m ready to plan my study tasks">Plan my tasks</button></li>
+          <li><button type="button" data-q="I’m panicking, my exam is tomorrow">I’m panicking, exam tomorrow</button></li>
+          <li><button type="button" data-q="Give me lo-fi music">Lo-fi music</button></li>
+        </ul>
+      </div>
+
+      <aside class="sample" aria-label="Example of a ranked task list">
+        <h2>Your list, ranked</h2>
+        <p class="note">Every task gets a priority and the rule that decided it.</p>
+        <div class="task urgent">
+          <span class="dot"></span>
+          <div><strong>Math exam</strong><small>Due in 1 day, high difficulty</small><br><span class="rank">Urgent (Rule 1)</span></div>
+        </div>
+        <div class="task important">
+          <span class="dot"></span>
+          <div><strong>History essay</strong><small>Due in 5 days, medium difficulty</small><br><span class="rank">Important (Rule 2)</span></div>
+        </div>
+        <div class="task later">
+          <span class="dot"></span>
+          <div><strong>Read chapter 3</strong><small>Due in 10 days, low difficulty</small><br><span class="rank">Later (Rule 3)</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+
+  <section class="block" id="actions">
+    <div class="wrap">
+      <h2 class="title">Pick what you want to do</h2>
+      <p class="sub">One click opens the chat and starts it for you. No typing needed.</p>
+      <div class="actions">
+        <button type="button" class="act" data-q="Hi, I’m ready to plan my study tasks"><span class="ico">📝</span><strong>Plan my tasks</strong><small>Rank by deadline and difficulty</small></button>
+        <button type="button" class="act" data-q="I’m panicking, my exam is tomorrow"><span class="ico">🚨</span><strong>Panic mode</strong><small>A minimum plan for tonight</small></button>
+        <button type="button" class="act" data-q="Make flashcards for me"><span class="ico">🃏</span><strong>Flashcards</strong><small>Flip cards, earn coins</small></button>
+        <button type="button" class="act" data-q="Quiz me"><span class="ico">🧠</span><strong>Quiz break</strong><small>Three questions, bonus coins</small></button>
+        <button type="button" class="act" data-q="Give me music"><span class="ico">🎵</span><strong>Study music</strong><small>Lo-fi, classical, rain, nature</small></button>
+        <button type="button" class="act" data-q="Give me a summary"><span class="ico">📊</span><strong>My summary</strong><small>Sessions, coins, level, tasks</small></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="timer">
+    <div class="wrap">
+      <div class="timer-box">
+        <div>
+          <h2>Focus timer</h2>
+          <p class="lead">Pick a plan and press start. When a focus round ends, StudyBuddy is told automatically and gives you your coins.</p>
+          <div class="plans" id="plans" role="group" aria-label="Timer plans">
+            <button type="button" data-f="1500" data-b="300" aria-pressed="true">25/5</button>
+            <button type="button" data-f="2700" data-b="900" aria-pressed="false">45/15</button>
+            <button type="button" data-f="3000" data-b="600" aria-pressed="false">50/10</button>
+            <button type="button" data-f="5400" data-b="1200" aria-pressed="false">90/20</button>
+            <button type="button" data-f="10" data-b="5" aria-pressed="false">Demo 10s</button>
+          </div>
+          <div class="custom">
+            <span>Custom:</span>
+            <input id="cf" type="number" min="1" max="180" value="30" aria-label="Focus minutes">
+            <span>min focus</span>
+            <input id="cb" type="number" min="1" max="60" value="10" aria-label="Break minutes">
+            <span>min break</span>
+            <button type="button" id="useCustom">Use it</button>
+          </div>
+        </div>
+        <div class="clock">
+          <p class="phase" id="phase">Focus</p>
+          <div class="time" id="time" aria-live="off">25:00</div>
+          <div class="ctrl">
+            <button type="button" class="go" id="startBtn">Start</button>
+            <button type="button" id="resetBtn">Reset</button>
+          </div>
+          <p class="tmsg" id="tmsg" role="status" aria-live="polite">Plan: 25 minutes focus, 5 minutes break.</p>
+          <p class="rounds" id="rounds">Rounds finished: 0</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <section class="block" id="progress">
+    <div class="wrap">
+      <h2 class="title">Focus-timer progress</h2>
+      <p class="sub">Every finished timer round on this page adds 10 coins. StudyBuddy keeps its own coin total inside the chat, so the two totals can differ.</p>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stRounds">0</div><div class="l">Rounds finished</div></div>
+        <div class="stat"><div class="n" id="stMinutes">0</div><div class="l">Focus minutes</div></div>
+        <div class="stat"><div class="n" id="stCoins">0</div><div class="l">Coins 🪙</div></div>
+        <div class="stat"><div class="n" id="stStreak">0</div><div class="l">Day streak 🔥</div></div>
+      </div>
+      <div class="levelbox">
+        <div class="top"><span id="lvName">Beginner</span><span id="lvNext">100 coins to Scholar</span></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lvBar"><i id="lvFill"></i></div>
+        <div class="dash-foot"><span id="exCount">Exams tracked: 0</span><button type="button" id="resetStats">Reset progress</button></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="block" id="board">
+    <div class="wrap">
+      <h2 class="title">Task board</h2>
+      <p class="sub">Add a task and it lands in the right column, with the rule that decided it. Tick it when it’s done.</p>
+      <form class="board-form" id="boardForm" autocomplete="off">
+        <input name="tname" type="text" placeholder="Task, e.g. Physics lab report" required aria-label="Task name">
+        <input name="tsub" type="text" placeholder="Subject" aria-label="Subject">
+        <input name="tdays" type="number" min="0" max="365" placeholder="Days left" required aria-label="Days left">
+        <select name="tdiff" aria-label="Difficulty">
+          <option value="low">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">Hard</option>
+        </select>
+        <button type="submit">Add task</button>
+      </form>
+      <div class="cols">
+        <div class="col urgent"><h3><span>🔴 Urgent</span><span id="cUrgent">0</span></h3><div id="colUrgent"></div></div>
+        <div class="col important"><h3><span>🟡 Important</span><span id="cImportant">0</span></h3><div id="colImportant"></div></div>
+        <div class="col later"><h3><span>🟢 Later</span><span id="cLater">0</span></h3><div id="colLater"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="studyfile">
+    <div class="wrap">
+      <h2 class="title">Study from your notes</h2>
+      <p class="sub">Drop a text file, or paste your notes, and turn them into flashcards. PDFs are read in your browser and never uploaded.</p>
+      <div class="reader">
+        <div>
+          <label class="drop" id="drop">
+            <strong>Drop a file here</strong>
+            <span>or click to choose one (.txt, .md, .csv, .pdf)</span>
+            <input id="fileIn" type="file" accept=".txt,.md,.csv,.pdf,text/plain,application/pdf">
+          </label>
+          <textarea class="paste" id="notes" placeholder="Or paste your notes here (English text works best)…" aria-label="Your notes"></textarea>
+          <div class="rbtns">
+            <button type="button" id="mkCards">Make flashcards</button>
+            <button type="button" class="alt" id="askNotes">Ask StudyBuddy about this</button>
+          </div>
+          <p class="rstatus" id="rstatus" role="status" aria-live="polite"></p>
+        </div>
+        <div class="deck" id="deck">
+          <div class="meta"><span id="dMeta">No cards yet</span><span id="dScore"></span></div>
+          <div class="card" id="dCard">Add your notes and press “Make flashcards”.</div>
+          <div class="dbtns" id="dBtns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="sounds">
+    <div class="wrap">
+      <h2 class="title">Focus sounds</h2>
+      <p class="sub">Mix your own background sound while you study. Everything is generated live in your browser, so there are no links to open. The piano, jazz, and lo-fi are simple synthesized loops, not recordings.</p>
+      <div class="sounds-bar">
+        <button type="button" id="stopSounds">Stop all sounds</button>
+        <span id="soundNote">Press a sound to start it, then set the volume.</span>
+      </div>
+      <div class="sounds">
+        <div class="sound">
+          <button type="button" class="tog" data-s="rain" aria-pressed="false"><span class="ico">🌧️</span><strong>Rain</strong><small>Steady rainfall</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="60" data-v="rain"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="fire" aria-pressed="false"><span class="ico">🔥</span><strong>Fireplace</strong><small>Warm crackling fire</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="60" data-v="fire"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="piano" aria-pressed="false"><span class="ico">🎹</span><strong>Soft piano</strong><small>Slow, calm arpeggios</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="60" data-v="piano"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="wind" aria-pressed="false"><span class="ico">🍃</span><strong>Wind</strong><small>Soft moving air</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="60" data-v="wind"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="jazz" aria-pressed="false"><span class="ico">🎷</span><strong>Jazz</strong><small>Mellow synthesized loop</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="50" data-v="jazz"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="lofi" aria-pressed="false"><span class="ico">🎧</span><strong>Lo-fi beats</strong><small>Chill beat with vinyl crackle</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="60" data-v="lofi"></label>
+        </div>
+        <div class="sound">
+          <button type="button" class="tog" data-s="crickets" aria-pressed="false"><span class="ico">🦗</span><strong>Night crickets</strong><small>Calm summer night</small></button>
+          <label>Volume <input type="range" min="0" max="100" value="50" data-v="crickets"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="exams">
+    <div class="wrap">
+      <h2 class="title">Exam countdown</h2>
+      <p class="sub">Add an exam and its date. You get the days left and a daily target, using the same rules as the chat.</p>
+      <form class="exam-form" id="examForm" autocomplete="off">
+        <label for="exName" style="position:absolute;left:-9999px">Exam name</label>
+        <input id="exName" type="text" placeholder="Exam name, e.g. Math final" required>
+        <label for="exDate" style="position:absolute;left:-9999px">Exam date</label>
+        <input id="exDate" type="date" required>
+        <button type="submit">Add exam</button>
+      </form>
+      <ul class="exams" id="examList"></ul>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <h2 class="title">What StudyBuddy does</h2>
+      <p class="sub">Every answer follows written rules, so you can see why it told you to do something.</p>
+
+      <div class="feature">
+        <h3>Ranks your tasks</h3>
+        <p><b>Urgent</b> when it’s due in 2 days or less and hard. <b>Important</b> for the next week. <b>Later</b> for the rest.</p>
+      </div>
+      <div class="feature">
+        <h3>Picks your timer</h3>
+        <p>Low energy gets <b>25/5</b>. Medium energy gets <b>45/15</b>. High energy with a hard task gets <b>50/10</b>.</p>
+      </div>
+      <div class="feature">
+        <h3>Panic mode</h3>
+        <p>Deadline tomorrow? Tell it how many hours you have and get a minimum plan for tonight.</p>
+      </div>
+      <div class="feature">
+        <h3>Checks in on you</h3>
+        <p>Tired or stressed before a session? It shortens the plan and suggests a five-minute reset.</p>
+      </div>
+      <div class="feature">
+        <h3>Quiz break</h3>
+        <p>After a session, answer three quick questions. Get at least two right for <b>5 bonus coins</b>.</p>
+      </div>
+      <div class="feature">
+        <h3>Coins and levels</h3>
+        <p>10 coins for every finished session. Move from <b>Beginner</b> (0–99) to <b>Scholar</b> (100–299) to <b>Master</b> (300+).</p>
+      </div>
+      <div class="feature">
+        <h3>Edit your list by chatting</h3>
+        <p>Say “mark Math exam done”, “delete History essay”, or “change the deadline to 2 days”. The priority updates with the rule that applies.</p>
+      </div>
+      <div class="feature">
+        <h3>Exam countdown</h3>
+        <p>Name an exam and get a daily target: <b>4 or more sessions</b> a day when it’s 2 days away, fewer as it gets further off.</p>
+      </div>
+      <div class="feature">
+        <h3>Tips for your subject</h3>
+        <p>Practice problems for Math, a timeline for History, explaining aloud for Science, and a general recall tip for anything else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2 class="title">How it works</h2>
+      <p class="sub">Three steps, all in the chat.</p>
+      <ol class="steps">
+        <li>
+          <h3>Say who you are</h3>
+          <p>Give your name and your energy today: low, medium, or high.</p>
+        </li>
+        <li>
+          <h3>Add your tasks</h3>
+          <p>One at a time: name, subject, days left, and difficulty. It ranks each one.</p>
+        </li>
+        <li>
+          <h3>Study in rounds</h3>
+          <p>Follow the timer it recommends, say when you finish, and collect your coins.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Also on Telegram: <a href="https://t.me/Studybuddy_APU_Bot" target="_blank" rel="noopener">@Studybuddy_APU_Bot</a>. Built for CT017-3-1 Introduction to Artificial Intelligence.</div>
+</footer>
+
+<!-- floating bar shown once the hero bar scrolls out of view -->
+<div class="dock" id="dock">
+  <form class="ask" id="dockAsk" autocomplete="off">
+    <label for="q2" style="position:absolute;left:-9999px">Ask StudyBuddy</label>
+    <input id="q2" name="q" type="text" placeholder="Ask StudyBuddy…">
+    <button type="submit">Ask</button>
+  </form>
+</div>
+
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<script>
+  // Opens the Botpress chat and, if the widget supports it, sends the typed text as the first message.
+  var statusEl = document.getElementById('status');
+  function say(msg) {
+    statusEl.textContent = msg;
+    statusEl.classList.add('show');
+    setTimeout(function () { statusEl.classList.remove('show'); }, 3500);
+  }
+  function whenBotReady(cb, tries) {
+    tries = tries || 0;
+    if (window.botpress && typeof window.botpress.open === 'function') { cb(window.botpress); return; }
+    if (tries > 40) { say('The chat is still loading. Check your internet connection and try again.'); return; }
+    setTimeout(function () { whenBotReady(cb, tries + 1); }, 250);
+  }
+  // calendar reminder: downloads an .ics file (alerts 9 AM the day before and 9 AM on the day)
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function icsEsc(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  window.sbIcs = function (title, iso) {
+    var p = iso.split('-'), y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+    var start = new Date(y, m - 1, d), end = new Date(y, m - 1, d + 1);
+    function ymd(x) { return x.getFullYear() + pad2(x.getMonth() + 1) + pad2(x.getDate()); }
+    var now = new Date();
+    var stamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) + 'T' + pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + 'Z';
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StudyBuddy//Reminders//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:' + stamp + '-' + Math.floor(Math.random() * 1e9) + '@studybuddy',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ymd(start),
+      'DTEND;VALUE=DATE:' + ymd(end),
+      'SUMMARY:' + icsEsc('Due: ' + title),
+      'DESCRIPTION:' + icsEsc('Added from StudyBuddy. Plan your study sessions before this deadline.'),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('Due tomorrow: ' + title), 'TRIGGER:-PT15H', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('Due today: ' + title), 'TRIGGER:PT9H', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'studybuddy-' + title.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 30) + '.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say('Calendar file downloaded. Open it to add the reminder.');
+  };
+
+  function askBot(text) {
+    whenBotReady(function (bp) {
+      try { bp.open(); } catch (e) {}
+      if (text && typeof bp.sendMessage === 'function') {
+        setTimeout(function () {
+          try { bp.sendMessage(text); } catch (e) { say('Chat opened. Type your message there.'); }
+        }, 600);
+      } else if (text) {
+        say('Chat opened. Type your message there.');
+      }
+    });
+  }
+
+  function wire(formId) {
+    var form = document.getElementById(formId);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input');
+      var text = input.value.trim();
+      askBot(text);
+      input.value = '';
+    });
+  }
+  wire('heroAsk');
+  wire('dockAsk');
+
+  document.querySelectorAll('.chips button').forEach(function (b) {
+    b.addEventListener('click', function () { askBot(b.getAttribute('data-q')); });
+  });
+
+
+  // action panel buttons
+  document.querySelectorAll('.act').forEach(function (b) {
+    b.addEventListener('click', function () { askBot(b.getAttribute('data-q')); });
+  });
+
+  // focus timer
+  (function () {
+    var timeEl = document.getElementById('time');
+    var phaseEl = document.getElementById('phase');
+    var msgEl = document.getElementById('tmsg');
+    var roundsEl = document.getElementById('rounds');
+    var startBtn = document.getElementById('startBtn');
+    var resetBtn = document.getElementById('resetBtn');
+    var planBtns = document.querySelectorAll('#plans button');
+    var focusLen = 1500, breakLen = 300;
+    var phase = 'focus', remaining = focusLen, rounds = 0, id = null;
+
+    function fmt(n) { var m = Math.floor(n / 60), s = n % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+    function label(n) { return n >= 60 ? Math.round(n / 60) + ' minutes' : n + ' seconds'; }
+    function draw() {
+      timeEl.textContent = fmt(remaining);
+      phaseEl.textContent = phase === 'focus' ? 'Focus' : 'Break';
+      if (id) document.title = fmt(remaining) + ' ' + (phase === 'focus' ? 'Focus' : 'Break') + ' | StudyBuddy';
+      else document.title = 'StudyBuddy: your study plan, ranked';
+    }
+    function beep() {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        var ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.15;
+        o.start(); setTimeout(function () { o.stop(); ctx.close(); }, 350);
+      } catch (e) {}
+    }
+    function stop() { if (id) { clearInterval(id); id = null; } startBtn.textContent = 'Start'; }
+    function setPlan(f, b) {
+      stop(); focusLen = f; breakLen = b; phase = 'focus'; remaining = f;
+      msgEl.textContent = 'Plan: ' + label(f) + ' focus, ' + label(b) + ' break.';
+      draw();
+    }
+    function tick() {
+      remaining--;
+      if (remaining > 0) { draw(); return; }
+      beep();
+      if (phase === 'focus') {
+        rounds++;
+        roundsEl.textContent = 'Rounds finished: ' + rounds;
+        if (window.sbRoundDone) window.sbRoundDone(Math.round(focusLen / 60));
+        phase = 'break'; remaining = breakLen;
+        msgEl.textContent = 'Focus round done. Telling StudyBuddy, then take your break.';
+        askBot('I finished the session');
+        draw();
+      } else {
+        stop(); phase = 'focus'; remaining = focusLen;
+        msgEl.textContent = 'Break over. Press start for the next round.';
+        draw();
+      }
+    }
+    startBtn.addEventListener('click', function () {
+      if (id) { stop(); msgEl.textContent = 'Paused.'; draw(); return; }
+      id = setInterval(tick, 1000);
+      startBtn.textContent = 'Pause';
+      msgEl.textContent = phase === 'focus' ? 'Focus. You’ve got this.' : 'Break. Stretch and drink some water.';
+      draw();
+    });
+    resetBtn.addEventListener('click', function () { setPlan(focusLen, breakLen); });
+    planBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        planBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        setPlan(parseInt(b.getAttribute('data-f'), 10), parseInt(b.getAttribute('data-b'), 10));
+      });
+    });
+    document.getElementById('useCustom').addEventListener('click', function () {
+      var f = Math.max(1, Math.min(180, parseInt(document.getElementById('cf').value, 10) || 30));
+      var b = Math.max(1, Math.min(60, parseInt(document.getElementById('cb').value, 10) || 10));
+      planBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      setPlan(f * 60, b * 60);
+    });
+    draw();
+  })();
+
+
+  // exam countdown
+  (function () {
+    var KEY = 'studybuddy_exams';
+    var form = document.getElementById('examForm');
+    var list = document.getElementById('examList');
+    var dateInput = document.getElementById('exDate');
+    var exams = [];
+    try { exams = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { exams = []; }
+    if (!Array.isArray(exams)) exams = [];
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(exams)); } catch (e) {} }
+    function daysLeft(iso) {
+      var p = iso.split('-');
+      var target = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      var now = new Date(); now.setHours(0, 0, 0, 0);
+      return Math.round((target - now) / 86400000);
+    }
+    function info(d) {
+      if (d < 0) return { cls: 'later', big: 'Passed', unit: '', target: 'This exam date has passed.' };
+      if (d <= 2) return { cls: 'urgent', big: d === 0 ? 'Today' : d, unit: d === 0 ? '' : (d === 1 ? 'day left' : 'days left'), target: 'Target: 4 or more focus sessions a day (Rule: 2 days or less)' };
+      if (d <= 7) return { cls: 'important', big: d, unit: 'days left', target: 'Target: 2 to 3 focus sessions a day (Rule: 3 to 7 days)' };
+      return { cls: 'later', big: d, unit: 'days left', target: 'Target: 1 focus session a day (Rule: more than 7 days)' };
+    }
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function render() {
+      exams.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      if (!exams.length) { list.innerHTML = '<li class="empty">No exams yet. Add one above.</li>'; return; }
+      list.innerHTML = exams.map(function (e, i) {
+        var d = daysLeft(e.date), x = info(d);
+        return '<li class="exam ' + x.cls + '"><span class="dot"></span>' +
+          '<div><strong>' + esc(e.name) + '</strong><small>' + esc(x.target) + '</small></div>' +
+          '<div class="left">' + x.big + '<span>' + x.unit + '</span></div>' +
+          '<div class="exam-actions"><button type="button" data-plan="' + i + '">Plan it with StudyBuddy</button>' +
+          '<button type="button" data-ics="' + i + '">Add to calendar</button>' +
+          '<button type="button" data-del="' + i + '">Remove</button></div></li>';
+      }).join('');
+    }
+    var t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+    dateInput.min = t.toISOString().slice(0, 10);
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var name = document.getElementById('exName').value.trim();
+      var date = dateInput.value;
+      if (!name || !date) return;
+      exams.push({ name: name, date: date });
+      save(); render(); form.reset();
+    });
+    list.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-del')) { exams.splice(parseInt(b.getAttribute('data-del'), 10), 1); save(); render(); }
+      if (b.hasAttribute('data-ics')) { var ee = exams[parseInt(b.getAttribute('data-ics'), 10)]; window.sbIcs(ee.name, ee.date); }
+      if (b.hasAttribute('data-plan')) {
+        var e = exams[parseInt(b.getAttribute('data-plan'), 10)], d = daysLeft(e.date);
+        askBot(e.name + ', ' + (e.name.split(' ')[0]) + ', ' + Math.max(d, 0) + ' days, high difficulty');
+      }
+    });
+    render();
+  })();
+
+
+  // focus sounds: all generated in the browser with the Web Audio API
+  (function () {
+    var ctx = null, master = null, active = {};
+    var scale = { rain: 0.5, fire: 1.0, piano: 1.6, wind: 1.0, jazz: 0.7, lofi: 1.1, crickets: 0.5 };
+    var vol = { rain: 60, fire: 60, piano: 60, wind: 60, jazz: 50, lofi: 60, crickets: 50 };
+
+    function ensure() {
+      if (!ctx) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        ctx = new C();
+        master = ctx.createDynamicsCompressor();
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function noiseBuf(type, secs) {
+      var len = Math.floor(ctx.sampleRate * secs), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), last = 0, i;
+      if (type === 'white') { for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+      else { for (i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } }
+      var fade = Math.floor(ctx.sampleRate * 0.05);
+      for (i = 0; i < fade; i++) { var k = i / fade; d[i] *= k; d[len - 1 - i] *= k; }
+      return buf;
+    }
+    function filt(type, freq, q) { var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f; }
+    function gain(v) { var g = ctx.createGain(); g.gain.value = v; return g; }
+    function loopSrc(type) { var s = ctx.createBufferSource(); s.buffer = noiseBuf(type, 6); s.loop = true; return s; }
+    function lfo(rate, amount, param) { var o = ctx.createOscillator(), a = gain(amount); o.frequency.value = rate; o.connect(a); a.connect(param); o.start(); return o; }
+    function reverb(secs, decay) {
+      var len = Math.floor(ctx.sampleRate * secs), buf = ctx.createBuffer(2, len, ctx.sampleRate), c, d, i;
+      for (c = 0; c < 2; c++) { d = buf.getChannelData(c); for (i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+      var cv = ctx.createConvolver(); cv.buffer = buf; return cv;
+    }
+
+    function build(name) {
+      ensure();
+      var out = gain(0); out.connect(master);
+      var st = { out: out, dead: false, nodes: [], timers: [] };
+      function keep(n) { st.nodes.push(n); return n; }
+      function later(fn, ms) { st.timers.push(setTimeout(function () { if (!st.dead) fn(); }, ms)); }
+      var s, g;
+
+      if (name === 'rain') {
+        s = keep(loopSrc('white')); g = gain(0.9);
+        s.connect(filt('highpass', 900)).connect(filt('lowpass', 7000)).connect(g).connect(out);
+        keep(lfo(0.07, 0.12, g.gain));
+        s.start();
+
+      } else if (name === 'fire') {
+        s = keep(loopSrc('brown')); g = gain(0.9);
+        s.connect(filt('lowpass', 420)).connect(g).connect(out);
+        keep(lfo(0.4, 0.25, g.gain));
+        s.start();
+        var wb = noiseBuf('white', 2);
+        var pop = function () {
+          var b = ctx.createBufferSource(), f = filt('bandpass', rnd(1200, 5000), 1.2), e = gain(0);
+          var t = ctx.currentTime, dur = rnd(0.012, 0.05), pk = rnd(0.15, 0.9);
+          b.buffer = wb; b.connect(f).connect(e).connect(out);
+          e.gain.setValueAtTime(0, t);
+          e.gain.linearRampToValueAtTime(pk, t + 0.003);
+          e.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          b.start(t, rnd(0, 1.5), dur + 0.02);
+        };
+        var crackle = function () {
+          pop();
+          if (Math.random() < 0.3) later(pop, rnd(15, 60));
+          later(crackle, Math.random() < 0.25 ? rnd(20, 80) : rnd(120, 700));
+        };
+        crackle();
+
+      } else if (name === 'piano') {
+        // soft piano: slow arpeggios over a gentle chord loop (synthesized, not a recording)
+        var tn = filt('lowpass', 3200), rm = reverb(2.4, 2.4), rmG = gain(0.4);
+        tn.connect(out);
+        tn.connect(rm).connect(rmG).connect(out);
+        var pb = 60 / 66;
+        var prog = [
+          { bass: 65.41, arp: [130.81, 196, 246.94, 329.63] },
+          { bass: 110, arp: [164.81, 196, 261.63, 329.63] },
+          { bass: 87.31, arp: [174.61, 220, 261.63, 329.63] },
+          { bass: 98, arp: [196, 246.94, 293.66, 329.63] }
+        ];
+        var pent = [523.25, 587.33, 659.25, 783.99, 880];
+        var pattern = [0, 1, 2, 3, 2, 1, 3, 2];
+        var pnote = function (f, t, dur, peak) {
+          [[1, 1], [2, 0.42], [3, 0.2], [4, 0.08]].forEach(function (h) {
+            var o = ctx.createOscillator(), e = gain(0), end = t + dur / h[0] + 0.25;
+            o.type = 'sine'; o.frequency.value = f * h[0]; o.connect(e).connect(tn);
+            e.gain.setValueAtTime(0, t);
+            e.gain.linearRampToValueAtTime(peak * h[1], t + 0.006);
+            e.gain.exponentialRampToValueAtTime(0.0008, end);
+            o.start(t); o.stop(end + 0.1);
+          });
+        };
+        var pbar = function (t, c) {
+          var i;
+          pnote(c.bass, t, pb * 3.6, 0.2);
+          for (i = 0; i < 8; i++) pnote(c.arp[pattern[i]], t + i * pb * 0.5, 1.8, 0.16);
+          if (Math.random() < 0.6) pnote(pent[Math.floor(Math.random() * pent.length)], t + pb * (1 + Math.floor(Math.random() * 3)), 2.2, 0.13);
+        };
+        var pIdx = 0, pNext = ctx.currentTime + 0.2;
+        var pSched = function () {
+          while (pNext < ctx.currentTime + 1.5) { pbar(pNext, prog[pIdx % 4]); pIdx++; pNext += pb * 4; }
+          later(pSched, 400);
+        };
+        pSched();
+
+      } else if (name === 'wind') {
+        var bp = filt('bandpass', 500, 1.1), bp2 = filt('bandpass', 1800, 5), g2 = gain(0.12), s2;
+        s = keep(loopSrc('white')); g = gain(0.7);
+        s.connect(bp).connect(g).connect(out);
+        keep(lfo(0.06, 320, bp.frequency));
+        keep(lfo(0.045, 0.4, g.gain));
+        s.start();
+        s2 = keep(loopSrc('white'));
+        s2.connect(bp2).connect(g2).connect(out);
+        keep(lfo(0.09, 700, bp2.frequency));
+        keep(lfo(0.13, 0.08, g2.gain));
+        s2.start();
+
+      } else if (name === 'lofi') {
+        // lo-fi beat: soft drums, warm chords, vinyl crackle (synthesized loop)
+        var lt = filt('lowpass', 1800), lrv = reverb(1.4, 3), lrvG = gain(0.25), lw = noiseBuf('white', 2);
+        lt.connect(out);
+        lt.connect(lrv).connect(lrvG).connect(out);
+        s = keep(loopSrc('white')); g = gain(0.02);
+        s.connect(filt('highpass', 4000)).connect(g).connect(out); s.start();
+        var vpop = function () {
+          var b = ctx.createBufferSource(), e = gain(0), t = ctx.currentTime;
+          b.buffer = lw; b.connect(filt('highpass', 2500)).connect(e).connect(out);
+          e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(rnd(0.03, 0.12), t + 0.002); e.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+          b.start(t, rnd(0, 1.5), 0.03);
+          later(vpop, rnd(250, 1400));
+        };
+        vpop();
+        var lbeat = 60 / 74, lsw = lbeat * 0.08;
+        var lchords = [
+          { bass: 110, notes: [220, 261.63, 329.63, 392] },
+          { bass: 87.31, notes: [174.61, 220, 261.63, 329.63] },
+          { bass: 130.81, notes: [164.81, 196, 246.94, 329.63] },
+          { bass: 98, notes: [196, 246.94, 293.66, 329.63] }
+        ];
+        var lmel = [440, 523.25, 587.33, 659.25, 783.99];
+        var pad = function (f, t, dur, peak, det) {
+          var o = ctx.createOscillator(), e = gain(0);
+          o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; o.connect(e).connect(lt);
+          e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(peak, t + 0.08);
+          e.gain.linearRampToValueAtTime(peak * 0.6, t + dur * 0.7); e.gain.linearRampToValueAtTime(0, t + dur);
+          o.start(t); o.stop(t + dur + 0.05);
+        };
+        var kick = function (t) {
+          var o = ctx.createOscillator(), e = gain(0);
+          o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+          o.connect(e).connect(lt);
+          e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(0.8, t + 0.005); e.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          o.start(t); o.stop(t + 0.3);
+        };
+        var burst = function (t, hp, pk, len) {
+          var b = ctx.createBufferSource(), e = gain(0);
+          b.buffer = lw; b.connect(filt('highpass', hp)).connect(e).connect(lt);
+          e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(pk, t + 0.002); e.gain.exponentialRampToValueAtTime(0.0008, t + len);
+          b.start(t, rnd(0, 1.5), len + 0.02);
+        };
+        var lbar = function (t, c) {
+          var i;
+          c.notes.forEach(function (f, k) { pad(f, t, lbeat * 4, 0.07, k % 2 ? 7 : -7); });
+          pad(c.bass, t, lbeat * 4, 0.22, 0);
+          kick(t); kick(t + lbeat * 2.5);
+          burst(t + lbeat, 1500, 0.25, 0.14); burst(t + lbeat * 3, 1500, 0.25, 0.14);
+          for (i = 0; i < 8; i++) burst(t + i * lbeat * 0.5 + (i % 2 ? lsw : 0), 7000, 0.05, 0.04);
+          if (Math.random() < 0.55) pad(lmel[Math.floor(Math.random() * lmel.length)], t + lbeat * (1 + Math.floor(Math.random() * 3)), lbeat * 1.6, 0.1, 0);
+        };
+        var lIdx = 0, lNext = ctx.currentTime + 0.2;
+        var lSched = function () {
+          while (lNext < ctx.currentTime + 1.5) { lbar(lNext, lchords[lIdx % 4]); lIdx++; lNext += lbeat * 4; }
+          later(lSched, 400);
+        };
+        lSched();
+
+      } else if (name === 'crickets') {
+        s = keep(loopSrc('white')); g = gain(0.015);
+        s.connect(filt('bandpass', 3200, 0.8)).connect(g).connect(out);
+        s.start();
+        [4300, 4550, 4800].forEach(function (fr, idx) {
+          var o = keep(ctx.createOscillator()), e = gain(0);
+          o.type = 'sine'; o.frequency.value = fr;
+          o.connect(e).connect(out); o.start();
+          var chirp = function () {
+            var t = ctx.currentTime + 0.01, k;
+            for (k = 0; k < 3; k++) {
+              e.gain.setValueAtTime(0, t + k * 0.045);
+              e.gain.linearRampToValueAtTime(0.12, t + k * 0.045 + 0.012);
+              e.gain.linearRampToValueAtTime(0, t + k * 0.045 + 0.03);
+            }
+            later(chirp, rnd(350, 900) + idx * 120);
+          };
+          chirp();
+        });
+
+      } else {
+        // jazz: a synthesized loop (walking bass, electric-piano chords, ride cymbal, sparse melody)
+        var tone = filt('lowpass', 2400), room = reverb(1.6, 3), roomG = gain(0.35), jb = noiseBuf('white', 2);
+        tone.connect(out);
+        tone.connect(room).connect(roomG).connect(out);
+        var beat = 60 / 84, sw = beat * 2 / 3;
+        var bars = [
+          { bass: [73.42, 87.31, 110, 130.81], chord: [174.61, 220, 261.63, 329.63] },
+          { bass: [98, 123.47, 146.83, 174.61], chord: [196, 246.94, 293.66, 349.23] },
+          { bass: [65.41, 82.41, 98, 110], chord: [196, 246.94, 329.63, 392] },
+          { bass: [55, 69.3, 82.41, 98], chord: [196, 277.18, 329.63, 440] }
+        ];
+        var melody = [293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+        var note = function (type, f, t, dur, peak) {
+          var o = ctx.createOscillator(), e = gain(0);
+          o.type = type; o.frequency.value = f; o.connect(e).connect(tone);
+          e.gain.setValueAtTime(0, t);
+          e.gain.linearRampToValueAtTime(peak, t + 0.012);
+          e.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+          o.start(t); o.stop(t + dur + 0.05);
+        };
+        var tick = function (t, pk) {
+          var b = ctx.createBufferSource(), e = gain(0);
+          b.buffer = jb; b.connect(filt('highpass', 6500)).connect(e).connect(tone);
+          e.gain.setValueAtTime(0, t);
+          e.gain.linearRampToValueAtTime(pk, t + 0.002);
+          e.gain.exponentialRampToValueAtTime(0.0008, t + 0.09);
+          b.start(t, rnd(0, 1.5), 0.1);
+        };
+        var playBar = function (t, bar) {
+          var i, spots = [0, beat, beat + sw, 2 * beat, 3 * beat, 3 * beat + sw];
+          for (i = 0; i < 4; i++) note('triangle', bar.bass[i], t + i * beat, beat * 0.9, 0.5);
+          [0, beat + sw].forEach(function (off) {
+            bar.chord.forEach(function (f) {
+              note('sine', f, t + off, beat * 1.2, 0.1);
+              note('triangle', f * 1.003, t + off, beat * 0.8, 0.04);
+            });
+          });
+          spots.forEach(function (off) { tick(t + off, 0.16); });
+          for (i = 0; i < 2; i++) {
+            if (Math.random() < 0.55) note('triangle', melody[Math.floor(Math.random() * melody.length)], t + spots[Math.floor(Math.random() * spots.length)], beat * rnd(0.5, 1.1), 0.14);
+          }
+        };
+        var barIdx = 0, nextT = ctx.currentTime + 0.2;
+        var sched = function () {
+          while (nextT < ctx.currentTime + 1.2) { playBar(nextT, bars[barIdx % 4]); barIdx++; nextT += beat * 4; }
+          later(sched, 400);
+        };
+        sched();
+      }
+      return st;
+    }
+
+    function setVol(name) {
+      var t = active[name];
+      if (t) t.out.gain.setTargetAtTime((vol[name] / 100) * scale[name], ctx.currentTime, 0.08);
+    }
+    function on(name, btn) {
+      if (active[name]) return;
+      active[name] = build(name);
+      setVol(name);
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    function off(name, btn) {
+      var t = active[name];
+      if (!t) return;
+      t.out.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+      t.dead = true;
+      t.timers.forEach(clearTimeout);
+      setTimeout(function () {
+        t.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+        try { t.out.disconnect(); } catch (e) {}
+      }, 500);
+      delete active[name];
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    var idle = 'Press a sound to start it, then set the volume.';
+    var btns = document.querySelectorAll('.tog');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var n = b.getAttribute('data-s');
+        try { if (active[n]) off(n, b); else on(n, b); }
+        catch (e) { document.getElementById('soundNote').textContent = 'Your browser blocked audio. Try Chrome or Edge.'; return; }
+        var count = Object.keys(active).length;
+        document.getElementById('soundNote').textContent = count ? count + ' sound' + (count > 1 ? 's' : '') + ' playing.' : idle;
+      });
+    });
+    document.querySelectorAll('input[data-v]').forEach(function (r) {
+      r.addEventListener('input', function () { var n = r.getAttribute('data-v'); vol[n] = parseInt(r.value, 10); setVol(n); });
+    });
+    document.getElementById('stopSounds').addEventListener('click', function () {
+      btns.forEach(function (b) { off(b.getAttribute('data-s'), b); });
+      document.getElementById('soundNote').textContent = idle;
+    });
+  })();
+
+
+  // progress dashboard
+  (function () {
+    var KEY = 'studybuddy_stats';
+    var st = { rounds: 0, minutes: 0, days: {} };
+    try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && typeof raw === 'object') st = { rounds: raw.rounds || 0, minutes: raw.minutes || 0, days: raw.days || {} }; } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+    function dayKey(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x; }
+    function streak() {
+      var n = 0, d = new Date();
+      if (!st.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+      while (st.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+      return n;
+    }
+    function level(c) {
+      if (c >= 300) return { name: 'Master', next: 'Top level reached 🏆', pct: 100 };
+      if (c >= 100) return { name: 'Scholar', next: (300 - c) + ' coins to Master', pct: Math.round(((c - 100) / 200) * 100) };
+      return { name: 'Beginner', next: (100 - c) + ' coins to Scholar', pct: Math.round((c / 100) * 100) };
+    }
+    function exams() { try { var a = JSON.parse(localStorage.getItem('studybuddy_exams') || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } }
+    function render() {
+      var coins = st.rounds * 10, lv = level(coins);
+      document.getElementById('stRounds').textContent = st.rounds;
+      document.getElementById('stMinutes').textContent = st.minutes;
+      document.getElementById('stCoins').textContent = coins;
+      document.getElementById('stStreak').textContent = streak();
+      document.getElementById('lvName').textContent = lv.name;
+      document.getElementById('lvNext').textContent = lv.next;
+      document.getElementById('lvFill').style.width = lv.pct + '%';
+      document.getElementById('lvBar').setAttribute('aria-valuenow', lv.pct);
+      document.getElementById('exCount').textContent = 'Exams tracked: ' + exams();
+    }
+    window.sbRoundDone = function (mins) {
+      st.rounds++; st.minutes += (mins || 0);
+      var k = dayKey(new Date()); st.days[k] = (st.days[k] || 0) + 1;
+      save(); render();
+    };
+    document.getElementById('resetStats').addEventListener('click', function () {
+      st = { rounds: 0, minutes: 0, days: {} }; save(); render();
+    });
+    window.addEventListener('storage', render);
+    document.addEventListener('click', function () { setTimeout(render, 50); });
+    render();
+  })();
+
+
+  // task board
+  (function () {
+    var KEY = 'studybuddy_tasks', tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { tasks = []; }
+    if (!Array.isArray(tasks)) tasks = [];
+    var cols = { urgent: document.getElementById('colUrgent'), important: document.getElementById('colImportant'), later: document.getElementById('colLater') };
+    var counts = { urgent: document.getElementById('cUrgent'), important: document.getElementById('cImportant'), later: document.getElementById('cLater') };
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {} }
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function rank(days, diff) {
+      if (days <= 2 && diff === 'high') return { p: 'urgent', rule: 'Rule 1: due in 2 days or less and hard' };
+      if (days <= 2) return { p: 'important', rule: 'Rule 2: due in 2 days or less, not hard' };
+      if (days <= 7) return { p: 'important', rule: 'Rule 2: due in 3 to 7 days' };
+      if (diff === 'high') return { p: 'important', rule: 'Rule 2: more than 7 days but hard' };
+      return { p: 'later', rule: 'Rule 3: more than 7 days and not hard' };
+    }
+    var diffName = { low: 'easy', medium: 'medium', high: 'hard' };
+    function render() {
+      var buckets = { urgent: [], important: [], later: [] };
+      tasks.forEach(function (t, i) { var r = rank(t.days, t.diff); buckets[r.p].push({ t: t, i: i, r: r }); });
+      Object.keys(buckets).forEach(function (k) {
+        buckets[k].sort(function (a, b) { return (a.t.done - b.t.done) || (a.t.days - b.t.days); });
+        counts[k].textContent = buckets[k].filter(function (x) { return !x.t.done; }).length;
+        cols[k].innerHTML = buckets[k].length ? buckets[k].map(function (x) {
+          return '<div class="tk' + (x.t.done ? ' done' : '') + '">' +
+            '<input type="checkbox" data-done="' + x.i + '"' + (x.t.done ? ' checked' : '') + ' aria-label="Mark done">' +
+            '<div><strong>' + esc(x.t.name) + '</strong><small>' + (x.t.sub ? esc(x.t.sub) + ' · ' : '') + x.t.days + ' day' + (x.t.days === 1 ? '' : 's') + ' · ' + diffName[x.t.diff] + '</small><small>' + x.r.rule + '</small></div>' +
+            '<button type="button" class="x" data-del="' + x.i + '" aria-label="Delete task">×</button>' +
+            '<div class="tkbtns"><button type="button" class="ask-one" data-ask="' + x.i + '">Plan it with StudyBuddy</button>' +
+            '<button type="button" class="ask-one" data-ics="' + x.i + '">Add to calendar</button></div></div>';
+        }).join('') : '<p class="colempty">Nothing here.</p>';
+      });
+    }
+    document.getElementById('boardForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = ev.target, name = f.tname.value.trim(), days = parseInt(f.tdays.value, 10);
+      if (!name || isNaN(days)) return;
+      tasks.push({ name: name, sub: f.tsub.value.trim(), days: Math.max(0, days), diff: f.tdiff.value, done: false });
+      save(); render(); f.reset(); f.tdiff.value = 'medium';
+    });
+    document.querySelector('#board .cols').addEventListener('click', function (ev) {
+      var el = ev.target;
+      if (el.hasAttribute('data-del')) { tasks.splice(parseInt(el.getAttribute('data-del'), 10), 1); save(); render(); }
+      else if (el.hasAttribute('data-ics')) {
+        var tk = tasks[parseInt(el.getAttribute('data-ics'), 10)], due = new Date();
+        due.setDate(due.getDate() + tk.days);
+        window.sbIcs(tk.name, due.getFullYear() + '-' + pad2(due.getMonth() + 1) + '-' + pad2(due.getDate()));
+      }
+      else if (el.hasAttribute('data-ask')) {
+        var t = tasks[parseInt(el.getAttribute('data-ask'), 10)];
+        askBot(t.name + ', ' + (t.sub || 'General') + ', ' + t.days + ' days, ' + t.diff + ' difficulty');
+      }
+    });
+    document.querySelector('#board .cols').addEventListener('change', function (ev) {
+      var el = ev.target;
+      if (el.hasAttribute('data-done')) { tasks[parseInt(el.getAttribute('data-done'), 10)].done = el.checked; save(); render(); }
+    });
+    render();
+  })();
+
+  // study from notes: read a file, make fill-in-the-blank flashcards
+  (function () {
+    var drop = document.getElementById('drop'), fileIn = document.getElementById('fileIn');
+    var notes = document.getElementById('notes'), status = document.getElementById('rstatus');
+    var dMeta = document.getElementById('dMeta'), dScore = document.getElementById('dScore');
+    var dCard = document.getElementById('dCard'), dBtns = document.getElementById('dBtns');
+    var STOP = ['because','however','therefore','between','through','should','would','could','their','there','which','where','while','these','those','other','about','after','before','during','being','within','without','another','example','including','called','known','often','usually','several','different','important'];
+    var cards = [], queue = [], mastered = 0, showing = false;
+
+    function say(t) { status.textContent = t; }
+    function words(t) { return (t.trim().match(/\S+/g) || []).length; }
+
+    function readFile(file) {
+      var name = file.name.toLowerCase();
+      if (name.slice(-4) === '.pdf') {
+        say('Reading the PDF…');
+        loadPdf(file, function (text) {
+          if (!text.trim()) { say('No readable text found in that PDF (it may be scanned). Paste the text instead.'); return; }
+          notes.value = text; say('Loaded ' + file.name + ' (' + words(text) + ' words).');
+        }, function () { say('Could not read that PDF here. Please paste the text instead.'); });
+        return;
+      }
+      var fr = new FileReader();
+      fr.onload = function () { notes.value = String(fr.result); say('Loaded ' + file.name + ' (' + words(notes.value) + ' words).'); };
+      fr.onerror = function () { say('Could not read that file.'); };
+      fr.readAsText(file);
+    }
+    function loadPdf(file, ok, fail) {
+      function run() {
+        try {
+          var lib = window.pdfjsLib;
+          lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          var fr = new FileReader();
+          fr.onload = function () {
+            lib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (pdf) {
+              var n = Math.min(pdf.numPages, 30), out = [], i = 1;
+              (function next() {
+                if (i > n) { ok(out.join(' ')); return; }
+                pdf.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
+                  out.push(tc.items.map(function (it) { return it.str; }).join(' ')); i++; next();
+                }).catch(fail);
+              })();
+            }).catch(fail);
+          };
+          fr.readAsArrayBuffer(file);
+        } catch (e) { fail(e); }
+      }
+      if (window.pdfjsLib) { run(); return; }
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      sc.onload = run; sc.onerror = fail; document.head.appendChild(sc);
+    }
+
+    fileIn.addEventListener('change', function () { if (fileIn.files[0]) readFile(fileIn.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop', function (ev) { var f = ev.dataTransfer.files[0]; if (f) readFile(f); });
+
+    function makeCards(text) {
+      var sents = text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]/g) || [], found = [];
+      sents.forEach(function (raw) {
+        var sn = raw.trim();
+        if (sn.length < 45 || sn.length > 200) return;
+        var ws = (sn.match(/[A-Za-z][A-Za-z-]{5,}/g) || []).filter(function (w) { return STOP.indexOf(w.toLowerCase()) < 0; });
+        if (!ws.length) return;
+        var pick = ws.reduce(function (a, b) { return b.length > a.length ? b : a; });
+        var re = new RegExp('\\b' + pick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+        found.push({ front: sn.replace(re, '_____'), answer: pick, full: sn });
+      });
+      if (found.length > 10) {
+        var step = found.length / 10, pickd = [];
+        for (var i = 0; i < 10; i++) pickd.push(found[Math.floor(i * step)]);
+        found = pickd;
+      }
+      return found;
+    }
+    function drawDeck() {
+      dScore.textContent = cards.length ? 'Mastered ' + mastered + ' of ' + cards.length : '';
+      dBtns.innerHTML = '';
+      if (!cards.length) return;
+      if (!queue.length) {
+        dMeta.textContent = 'Deck complete';
+        dCard.className = 'card'; dCard.textContent = 'All ' + cards.length + ' cards mastered. Nice work! 🎉';
+        dBtns.innerHTML = '<button type="button" class="go" data-a="restart">Study again</button>'; return;
+      }
+      var c = queue[0];
+      dMeta.textContent = 'Card ' + (mastered + 1) + ' of ' + cards.length;
+      if (!showing) {
+        dCard.className = 'card'; dCard.textContent = '🃏 ' + c.front;
+        dBtns.innerHTML = '<button type="button" class="go" data-a="show">Show answer</button>';
+      } else {
+        dCard.className = 'card back'; dCard.textContent = c.answer + ' — ' + c.full;
+        dBtns.innerHTML = '<button type="button" class="go" data-a="got">Got it ✅</button><button type="button" data-a="again">Again 🔁</button>';
+      }
+    }
+    document.getElementById('mkCards').addEventListener('click', function () {
+      var text = notes.value;
+      if (words(text) < 15) { say('Add a longer text first (at least a few sentences).'); return; }
+      cards = makeCards(text);
+      if (!cards.length) { say('I could not find usable sentences. English notes with full sentences work best.'); return; }
+      queue = cards.slice(); mastered = 0; showing = false; say(cards.length + ' flashcards ready.'); drawDeck();
+    });
+    dBtns.addEventListener('click', function (ev) {
+      var a = ev.target.getAttribute('data-a');
+      if (!a) return;
+      if (a === 'show') showing = true;
+      else if (a === 'got') { queue.shift(); mastered++; showing = false; }
+      else if (a === 'again') { queue.push(queue.shift()); showing = false; }
+      else if (a === 'restart') { queue = cards.slice(); mastered = 0; showing = false; }
+      drawDeck();
+    });
+    document.getElementById('askNotes').addEventListener('click', function () {
+      var text = notes.value.trim();
+      if (words(text) < 15) { say('Add your notes first.'); return; }
+      askBot('Here are my study notes. Make flashcards and a short quiz from them: ' + text.replace(/\s+/g, ' ').slice(0, 1200));
+    });
+  })();
+
+  // show the floating bar after the hero bar leaves the screen
+  var dock = document.getElementById('dock');
+  var heroForm = document.getElementById('heroAsk');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      dock.classList.toggle('show', !entries[0].isIntersecting);
+    }).observe(heroForm);
+  } else {
+    dock.classList.add('show');
+  }
+</script>
+
+<!-- Botpress webchat embed -->
+<script src="https://cdn.botpress.cloud/webchat/v5.0/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/10/30/19/20261030190148-M1WW7ISI.js" defer></script>
+</body>
+</html>
